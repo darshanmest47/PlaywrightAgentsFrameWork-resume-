@@ -1,0 +1,69 @@
+### 1. Copilot — Create Empty Folder Structure
+Create only the empty folder structure for the Playwright Page Object Model (POM) framework in the current workspace, without creating any files inside them:
+
+- `specs/`
+- `tests/`
+- `pages/`
+- `fixtures/`
+- `utils/`
+- `test-data/`
+- `reports/html-report/`
+
+Do not create any `.ts`, `.json`, `.csv`, or placeholder files inside these directories—leave them completely empty so Playwright agents can populate them later.
+
+---
+
+### 2. Planner — Create 5-Functionality E2E Test Plan
+Explore `https://www.saucedemo.com` (using `tests/seed.spec.ts` if present) and create a test plan covering **5 major core functionalities** a typical user performs on the application, with **1 end-to-end test case per functionality** (5 end-to-end test cases total).
+
+Guidelines:
+1. Align scenarios with the project directory layout (`specs/`, `tests/`, `pages/`, `fixtures/`, `utils/`, `test-data/`).
+2. Define 1 complete end-to-end test case per functionality (avoid long negative/edge-case matrices in this pass), including:
+   - Test Case ID & Title (`TC_01 - <TEST_CASE_DESCRIPTION>`)
+   - Preconditions & Test Data Requirements (specify `.env`, `test-data/*.json`, `test-data/*.csv`, `utils/constants.ts`, or `utils/helpers.ts`)
+   - Step-by-Step User Actions
+   - Expected Outcomes / Assertions
+3. Save the test plan as a Markdown file inside `specs/` (for example, `specs/saucedemo-e2e.plan.md`).
+
+---
+
+### 3. Generator — Generate Initial Specs in `tests/`
+Read the test plan inside `specs/` and generate Playwright TypeScript specs for **1 end-to-end test case per functionality across all 5 core functionalities** (5 tests total), keeping `tests/seed.spec.ts` intact.
+
+- Include each test case ID and description in the `test(...)` title.
+- Do not generate negative or edge-case variants in this pass.
+- Use resilient locators (`getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`, `getByTestId`), web-first assertions (`toBeVisible()`, `toHaveText()`, `toHaveURL()`), and `async/await` without `page.waitForTimeout()`.
+- Briefly note why each test data format (`.env`, `.json`, `.csv`, `constants.ts`, `helpers.ts`) fits its data type once done.
+
+---
+
+### 4. Copilot — Build POM Layers & Wire Existing Specs (If `pages/`, `fixtures/`, `utils/`, `test-data/` Are Empty)
+Inspect the 5 feature spec files in `tests/`, the test plan in `specs/`, `tests/seed.spec.ts`, and `playwright.config.ts`, then build out the missing framework layers and refactor the specs to follow strict Page Object Model (POM):
+
+1. **Page Objects (`pages/`):** Create `*Page.ts` classes (`LoginPage.ts`, `HomePage.ts`, `ProductPage.ts`, `CheckoutPage.ts`, etc., as needed) with `readonly page: Page`. Move all raw locators and UI interactions from `tests/*.spec.ts` into `*Page.ts` using resilient locators (`getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`, `getByTestId`).
+2. **Fixtures (`fixtures/testFixture.ts`):** Export custom `test` and `expect` that instantiate and provide Page Objects and load `.env` via `dotenv`.
+3. **Utilities & Test Data (`utils/` and `test-data/`):**
+   - Create `utils/constants.ts` for static routes, titles, and timeouts.
+   - Create `utils/helpers.ts` for dynamic/runtime data generation and loading `test-data/*.json` and `test-data/*.csv` safely with `path.resolve`.
+   - Populate `test-data/users.json` and `test-data/products.csv` for SauceDemo, and add `.env.example` (never hardcode secrets or passwords in specs, JSON, or CSV).
+4. **Report & Spec Refactoring:** Configure the HTML reporter output folder to `reports/html-report` in `playwright.config.ts`, and update `tests/*.spec.ts` to import `{ test, expect }` from `../fixtures/testFixture` and call Page Object methods and test data cleanly with zero raw locators or hardcoded credentials in the spec files. Keep `tests/seed.spec.ts` intact.
+
+---
+
+### 5. Copilot — Enforce Strict POM Boundaries & Clean Spec Code
+Inspect all feature spec files in `tests/*.spec.ts` (leave `tests/seed.spec.ts` unchanged) alongside `pages/*Page.ts`, `fixtures/testFixture.ts`, `utils/constants.ts`, and `utils/helpers.ts`.
+
+1. Keep specs focused on user flow steps and top-level assertions—move direct locator references or locator assertions on page properties/buttons into methods on `*Page.ts`.
+2. Keep credentials, test data, and route helpers sourced from `fixtures/testFixture.ts`, `test-data/`, `utils/constants.ts`, and `utils/helpers.ts` with no hardcoded test data inside `tests/*.spec.ts`.
+3. Preserve the 5 end-to-end scenarios (1 per core functionality) and keep `tests/seed.spec.ts` untouched.
+4. Run `npx tsc --noEmit` and run the Playwright test suite in Chromium to verify everything passes.
+
+---
+
+### 6. Healer — Run, Diagnose & Repair Suite
+Run the 5-test Playwright suite from `specs/` and ensure execution reports are saved to `reports/html-report`. If any test, data file, or module import fails, repair it while preserving POM and data separation:
+
+1. Inspect errors, `tsconfig.json`, `playwright.config.ts`, live UI/DOM, logs, and existing files before editing.
+2. Fix `dotenv`, `path.resolve(__dirname, ...)`, or `tsconfig.json` (`resolveJsonModule`, `esModuleInterop`) rather than moving data or locators into `tests/*.spec.ts`.
+3. Fix locators/actions inside `pages/*Page.ts` and data inside `test-data/*.json`, `test-data/*.csv`, `.env`, or `utils/helpers.ts`—never put locators or hardcoded test data in `tests/*.spec.ts`.
+4. Use resilient locators and web-first assertions instead of `page.waitForTimeout()`, and re-run until the 5-test suite passes (or mark genuine app bugs with `test.fixme()` with a clear reason).
