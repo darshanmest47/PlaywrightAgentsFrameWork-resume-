@@ -1,0 +1,41 @@
+Inspect the existing repository (`package.json`, `playwright.config.ts`, `tsconfig.json`, `.gitignore`, `fixtures/testFixture.ts`, `pages/*Page.ts`, `utils/constants.ts`, `utils/helpers.ts`, `test-data/`, `specs/`, and the 5 feature spec files in `tests/*.spec.ts`, leaving `tests/seed.spec.ts` unchanged).
+
+Set up Cucumber BDD using `playwright-bdd`, convert all 5 existing end-to-end scenarios into Gherkin feature files and TypeScript step definitions, and configure reporting for both local execution and Jenkins:
+
+1. **Dependencies, Scripts, TypeScript Scope & Git Ignore (`package.json`, `tsconfig.json` & `.gitignore`):**
+   - Install `playwright-bdd` and `@cucumber/cucumber` as dev dependencies (`npm install -D playwright-bdd @cucumber/cucumber`).
+   - Add convenience scripts in `package.json`:
+     - `"bdd:gen": "bddgen"`
+     - `"test:bdd": "npx bddgen && npx playwright test"`
+     - `"test:bdd:smoke": "npx bddgen && npx playwright test --grep @smoke"`
+     - `"typecheck": "npx tsc --noEmit"`
+   - Verify `tsconfig.json` includes `steps/**/*.ts` (if an explicit `"include"` array is present) so `npx tsc --noEmit` typechecks all step definitions.
+   - Ensure `.features-gen/` and `reports/` are listed in `.gitignore`.
+
+2. **Playwright & BDD Reporting Configuration (`playwright.config.ts`):**
+   - Configure `defineBddConfig` from `playwright-bdd` with:
+     - `features: "features/**/*.feature"`
+     - `steps: ["steps/**/*.ts"]`
+     - `outputDir: ".features-gen"`
+   - Point `testDir` in `defineConfig` to the `defineBddConfig` output.
+   - Configure reporters to generate both Playwright and Cucumber reports for Jenkins:
+     - `["list"]`
+     - `["html", { outputFolder: "reports/html-report", open: "never" }]`
+     - `cucumberReporter("json", { outputFile: "reports/cucumber/cucumber-report.json" })`
+     - `cucumberReporter("html", { outputFile: "reports/cucumber/cucumber-report.html" })`
+
+3. **BDD Fixture Bridge (`steps/fixtures.ts`):**
+   - Create `steps/fixtures.ts` binding `createBdd` from `playwright-bdd` to `test` exported from `../fixtures/testFixture` so all step functions automatically receive existing Page Objects (`loginPage`, `homePage`, `cartPage`, `checkoutPage`, etc.) and data fixtures (`demoCredentials`, `catalog`, `checkoutDetails`, etc.).
+
+4. **Gherkin Feature Files (`features/*.feature`):**
+   - Create clean `.feature` files in `features/` mapping 1-to-1 to each of the 5 existing scenarios in `tests/*.spec.ts` (preserving each test case ID and title, `TC_01` through `TC_05`).
+   - Add relevant tags (such as `@regression` and `@smoke`) and keep Gherkin steps readable, action-oriented, and free of raw selectors or secrets.
+
+5. **Step Definitions (`steps/*.steps.ts`):**
+   - Create TypeScript step definition files in `steps/` importing `Given`, `When`, `Then` from `./fixtures`, ensuring step patterns are unique and do not conflict across files.
+   - Delegate all UI interactions and element assertions to methods on existing `*Page.ts` classes—do not put raw locators (`page.locator`, `getByRole`, etc.) or hardcoded credentials/product prices inside `steps/*.steps.ts`.
+   - Source routes, expected values, and test data from `../fixtures/testFixture`, `../utils/constants`, `../utils/helpers`, and `test-data/`.
+
+6. **Spec Coexistence & Verification:**
+   - Leave `tests/seed.spec.ts` untouched, and keep the original 5 `tests/*.spec.ts` files intact.
+   - Run `npx tsc --noEmit`, `npx bddgen`, and `npx playwright test` in Chromium, and verify all 5 BDD scenarios pass cleanly with reports generated under `reports/html-report/` and `reports/cucumber/`.

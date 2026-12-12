@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import dotenv from "dotenv";
-import { expect, test as base } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test as base } from "playwright-bdd";
 import { CartPage } from "../pages/CartPage";
 import { CheckoutPage } from "../pages/CheckoutPage";
 import { HomePage } from "../pages/HomePage";
