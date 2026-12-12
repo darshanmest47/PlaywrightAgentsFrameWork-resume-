@@ -5,16 +5,21 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "bdd:gen": "bddgen",
+    "test:bdd": "npx bddgen && npx playwright test",
+    "test:bdd:smoke": "npx bddgen && npx playwright test --grep @smoke",
+    "typecheck": "npx tsc --noEmit"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "dotenv": "^18.0.10",
+    "playwright-bdd": "^9.2.1",
     "typescript": "^7.0.2"
   }
 }

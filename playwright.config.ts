@@ -1,9 +1,16 @@
 import { resolve } from "node:path";
 import dotenv from "dotenv";
 import { defineConfig, devices } from "@playwright/test";
+import { cucumberReporter, defineBddConfig } from "playwright-bdd";
 import { DEFAULT_BASE_URL } from "./utils/constants";
 
 dotenv.config({ path: resolve(__dirname, ".env") });
+
+const testDir = defineBddConfig({
+  features: "features/**/*.feature",
+  steps: ["steps/**/*.ts", "fixtures/testFixture.ts"],
+  outputDir: ".features-gen",
+});
 
 /**
  * Read environment variables from file.
@@ -17,7 +24,7 @@ dotenv.config({ path: resolve(__dirname, ".env") });
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  testDir: "./tests",
+  testDir,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -31,7 +38,16 @@ export default defineConfig({
   expect: { timeout: 30 * 1000 },
 
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [["html", { outputFolder: "reports/html-report", open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { outputFolder: "reports/html-report", open: "never" }],
+    cucumberReporter("json", {
+      outputFile: "reports/cucumber/cucumber-report.json",
+    }),
+    cucumberReporter("html", {
+      outputFile: "reports/cucumber/cucumber-report.html",
+    }),
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL: process.env.SAUCEDEMO_BASE_URL ?? DEFAULT_BASE_URL,

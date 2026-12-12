@@ -10,5 +10,5 @@
     "types": ["node", "@playwright/test"],
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "pages/**/*.ts", "fixtures/**/*.ts", "utils/**/*.ts", "tests/**/*.ts"]
+  "include": ["playwright.config.ts", "pages/**/*.ts", "fixtures/**/*.ts", "utils/**/*.ts", "tests/**/*.ts", "steps/**/*.ts", "features/**/*.ts"]
 }

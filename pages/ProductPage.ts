@@ -4,17 +4,29 @@ import type { ProductRecord } from "../utils/helpers";
 
 export class ProductPage {
   readonly page: Page;
-  private readonly addToCartButton: Locator;
   private readonly backToProductsButton: Locator;
   private readonly cartBadge: Locator;
+  private currentProduct: ProductRecord | undefined;
 
   constructor(page: Page) {
     this.page = page;
-    this.addToCartButton = page.getByRole("button", { name: "Add to cart" });
     this.backToProductsButton = page.getByRole("button", {
       name: "Back to products",
     });
     this.cartBadge = page.getByTestId("shopping-cart-badge");
+  }
+
+  private productCard(product: ProductRecord): Locator {
+    return this.page.getByTestId("inventory-item").filter({
+      hasText: product.name,
+    });
+  }
+
+  private addToCartButton(product: ProductRecord): Locator {
+    return this.productCard(product).getByRole("button", {
+      name: "Add to cart",
+      exact: true,
+    });
   }
 
   private productName(product: ProductRecord): Locator {
@@ -30,7 +42,11 @@ export class ProductPage {
   }
 
   async addItemToCart(): Promise<void> {
-    await this.addToCartButton.click();
+    if (!this.currentProduct) {
+      throw new Error("Product details must be asserted before adding to cart.");
+    }
+
+    await this.addToCartButton(this.currentProduct).click();
   }
 
   async backToProducts(): Promise<void> {
@@ -41,7 +57,8 @@ export class ProductPage {
     await expect(this.productName(product)).toBeVisible();
     await expect(this.productDescription(product)).toBeVisible();
     await expect(this.productPrice(product)).toBeVisible();
-    await expect(this.addToCartButton).toBeVisible();
+    await expect(this.addToCartButton(product)).toBeVisible();
+    this.currentProduct = product;
   }
 
   async assertCartCount(expectedCount: number): Promise<void> {
